@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argos</title>
+<style>
+:root{color-scheme:light;--bg:#f4f4f1;--card:#fff;--ink:#1a1a18;--dim:#63635c;--line:#dfdfd8;--bar:#257de0;
+--critical:#dc3c3d;--high:#f18a59;--medium:#fbb315;--low:#8a8a82;--mono:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",monospace}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101010;--card:#191919;--ink:#ecece6;--dim:#a0a098;--line:#2e2e2b;--bar:#338ced}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px}
+header{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0}
+h2{font-size:14px;margin:0 0 14px}
+header span,.dim{color:var(--dim)}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.sev{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+.sev:first-of-type{border:0}
+.sev b{font-size:20px;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px}
+.row{margin-bottom:11px;font-size:13px}
+.row div:first-child{display:flex;justify-content:space-between;gap:8px}
+.bar{height:8px;border-radius:0 4px 4px 0;background:var(--bar);margin-top:4px}
+aside>.card+.card{margin-top:18px}
+details{border-top:1px solid var(--line)}
+details:first-of-type{border:0}
+summary{display:grid;grid-template-columns:76px 92px minmax(0,1fr) auto;gap:10px;padding:11px 0;cursor:pointer;list-style:none;align-items:baseline}
+summary:focus-visible{outline:2px solid var(--bar)}
+summary time,summary .tag{font:12.5px var(--mono);color:var(--dim)}
+.act{font:600 11px var(--mono);border:1px solid;border-radius:4px;padding:1px 5px;margin-left:8px}
+.body{font:12.5px/1.7 var(--mono);padding:2px 0 16px 86px;overflow-wrap:anywhere}
+.body .self{font-weight:700}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.body{padding-left:0}summary{grid-template-columns:70px 84px minmax(0,1fr)}summary .tag{display:none}}
+</style>
+<main>
+<header><h1>Argos</h1><span id="status">loading</span></header>
+<div class="grid">
+<aside><section class="card" id="sev"><h2>Alerts by severity</h2></section>
+<section class="card"><h2>Techniques seen</h2><div id="tech"></div></section></aside>
+<section class="card"><h2>Latest alerts</h2><div id="feed"></div></section>
+</div>
+</main>
+<script>
+// Alert text is attacker controlled: only textContent, never innerHTML.
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+const LEVELS=["critical","high","medium","low"]
+const count=(list,key)=>list.reduce((m,x)=>m.set(key(x),(m.get(key(x))||0)+1),new Map)
+let last=""
+function dot(level){const d=el("i","dot");d.style.background=`var(--${level})`;return d}
+function draw(alerts){
+  document.getElementById("status").textContent=alerts.length?`${alerts.length} alerts, newest first`:"no alerts, eyes open"
+  const sev=document.getElementById("sev");sev.querySelectorAll(".sev").forEach(n=>n.remove())
+  const by=count(alerts,a=>a.severity)
+  for(const l of LEVELS){const r=el("div","sev"),n=el("span");n.append(dot(l),l);r.append(n,el("b","",by.get(l)||0));sev.append(r)}
+  const tech=document.getElementById("tech");tech.replaceChildren()
+  const tops=[...count(alerts,a=>`${a.technique} ${a.tactic}`)].sort((a,b)=>b[1]-a[1]).slice(0,12)
+  for(const[name,n]of tops){const r=el("div","row"),t=el("div"),b=el("div","bar");r.title=`${name}: ${n} alerts`
+    t.append(el("span","",name),el("span","",n));b.style.width=100*n/tops[0][1]+"%";r.append(t,b);tech.append(r)}
+  const feed=document.getElementById("feed");feed.replaceChildren()
+  for(const a of alerts){
+    const d=el("details"),s=el("summary"),title=el("span","",a.title),lvl=el("span")
+    lvl.append(dot(a.severity),a.severity)
+    if(a.action)title.append(el("span","act",a.action))
+    s.append(el("time","",new Date(a.ts*1000).toLocaleTimeString("en-GB")),lvl,title,el("span","tag",`${a.rule} ${a.technique}`))
+    const b=el("div","body")
+    a.lineage.forEach(([pid,name],i)=>b.append(el("div",i===a.lineage.length-1?"self":"",`${"  ".repeat(i).replaceAll(" ","\u00a0")}${i?"└ ":""}${name} (${pid})`)))
+    b.append(el("div","dim",`uid ${a.uid}  ${a.exe}`),el("div","","$ "+a.args));if(a.detail)b.append(el("div","",a.detail))
+    d.append(s,b);feed.append(d)}
+  const first=feed.querySelector("details");if(first)first.open=true
+}
+async function tick(){try{const t=await(await fetch("/api/alerts")).text();if(t!==last){last=t;draw(JSON.parse(t))}}
+  catch{document.getElementById("status").textContent="connection lost"}}
+tick();setInterval(tick,3000)
+</script>
+</html>

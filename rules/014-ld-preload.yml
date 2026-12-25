@@ -1,0 +1,17 @@
+id: ARG-014
+title: Global library preload configured
+severity: critical
+tactic: Persistence
+technique: T1574.006
+event: file
+description: >
+  /etc/ld.so.preload injects a library into every process. Userland rootkits live here.
+when:
+  write: true
+  path: /etc/ld.so.preload
+tests:
+  match:
+    - {write: true, path: /etc/ld.so.preload}
+  ignore:
+    - {write: false, path: /etc/ld.so.preload}
+    - {write: true, path: /etc/ld.so.cache}

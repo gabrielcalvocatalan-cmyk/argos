@@ -1,0 +1,21 @@
+id: ARG-011
+title: Systemd unit written
+severity: medium
+tactic: Persistence
+technique: T1543.002
+event: file
+description: >
+  A service or timer was created or changed outside the package manager.
+when:
+  write: true
+  path: {matches: '^(/etc|/usr/lib|/lib|/root/\.config|/home/[^/]+/\.config)/systemd/.*\.(service|timer|socket|path|conf)$'}
+  not:
+    any:
+      - exe: {in: [/usr/bin/dpkg, /usr/bin/rpm]}
+      - ancestor_exes: {in: [/usr/bin/dpkg, /usr/bin/rpm]}
+tests:
+  match:
+    - {write: true, path: /etc/systemd/system/x.service, exe: /usr/bin/bash}
+  ignore:
+    - {write: true, path: /usr/lib/systemd/system/x.service, exe: /usr/bin/dpkg}
+    - {write: true, path: /etc/hosts, exe: /usr/bin/bash}

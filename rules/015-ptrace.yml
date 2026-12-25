@@ -1,0 +1,18 @@
+id: ARG-015
+title: Process attached to another process
+severity: high
+tactic: Defense Evasion
+technique: T1055.008
+event: ptrace
+description: >
+  Attach-level access to another process, by ptrace or by writing /proc/PID/mem.
+  Used to inject code or lift secrets from memory.
+blind_spots: >
+  Injection carried out with gdb itself.
+when:
+  not: {exe: {in: [/usr/bin/gdb, /usr/bin/strace, /usr/bin/ltrace]}}
+tests:
+  match:
+    - {exe: /usr/bin/python3.12, target: 5}
+  ignore:
+    - {exe: /usr/bin/strace, target: 5}

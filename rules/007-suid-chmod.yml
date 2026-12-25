@@ -1,0 +1,20 @@
+id: ARG-007
+title: Setuid bit added with chmod
+severity: medium
+tactic: Privilege Escalation
+technique: T1548.001
+event: exec
+description: >
+  chmod asked to set the setuid bit.
+blind_spots: >
+  Programs that call chmod(2) themselves.
+when:
+  exe_name: chmod
+  args: {matches: '\s(0?[4-7][0-7]{3}|[ugoa]*\+[rwxXt]*s[rwxXt]*)\s'}
+tests:
+  match:
+    - {exe_name: chmod, args: chmod 4755 /tmp/b}
+    - {exe_name: chmod, args: chmod u+s /tmp/b}
+  ignore:
+    - {exe_name: chmod, args: chmod 0755 /tmp/b}
+    - {exe_name: chmod, args: chmod +x s}

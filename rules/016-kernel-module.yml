@@ -1,0 +1,18 @@
+id: ARG-016
+title: Kernel module loaded by hand
+severity: high
+tactic: Persistence
+technique: T1547.006
+event: module
+description: >
+  A module was loaded by something other than udev or the kernel's own autoloader.
+when:
+  not:
+    any:
+      - ancestors: {in: [systemd-udevd, udevd, kthreadd]}
+      - exe_name: {in: [systemd-udevd, systemd-modules-load]}
+tests:
+  match:
+    - {name: evil, exe_name: insmod, ancestors: [bash]}
+  ignore:
+    - {name: usbhid, exe_name: modprobe, ancestors: [kthreadd]}

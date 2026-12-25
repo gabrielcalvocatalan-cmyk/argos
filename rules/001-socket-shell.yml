@@ -1,0 +1,23 @@
+id: ARG-001
+title: Reverse shell on a network socket
+severity: critical
+tactic: Execution
+technique: T1059.004
+event: exec
+response: kill
+description: >
+  A shell started with its standard input wired to a TCP or UDP socket. The sensor
+  reads this from the kernel's file table, so obfuscating the command line does not
+  help. ARG-022 covers shells copied under another name.
+blind_spots: >
+  Shells fed through a pipe or a pseudo-terminal; ARG-003 covers part of that.
+when:
+  exe_name: {in: [sh, bash, dash, zsh, ksh, ksh93, mksh, fish, ash, busybox]}
+  stdin: inet
+tests:
+  match:
+    - {exe_name: bash, stdin: inet}
+  ignore:
+    - {exe_name: bash, stdin: char}
+    - {exe_name: sh, stdin: unix}
+    - {exe_name: sshd, stdin: inet}

@@ -1,0 +1,21 @@
+id: ARG-006
+title: Root through a setuid binary in an unusual place
+severity: high
+tactic: Privilege Escalation
+technique: T1548.001
+event: exec
+description: >
+  An unprivileged user became root by running a setuid program outside the system
+  directories, the usual way back in after a first compromise.
+when:
+  euid: 0
+  not:
+    any:
+      - uid: 0
+      - exe: {startswith: [/usr/, /bin/, /sbin/, /lib/, /snap/, /opt/]}
+tests:
+  match:
+    - {uid: 1000, euid: 0, exe: /var/tmp/.b}
+  ignore:
+    - {uid: 1000, euid: 0, exe: /usr/bin/sudo}
+    - {uid: 0, euid: 0, exe: /tmp/x}

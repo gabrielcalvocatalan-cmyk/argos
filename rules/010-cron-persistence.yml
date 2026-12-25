@@ -1,0 +1,23 @@
+id: ARG-010
+title: Scheduled task written
+severity: medium
+tactic: Persistence
+technique: T1053.003
+event: file
+description: >
+  A cron table or drop-in was created or changed outside the package manager.
+blind_spots: >
+  Administrators edit crontabs too; this one is meant to be reviewed, not blocked.
+when:
+  write: true
+  path: {startswith: [/etc/cron, /var/spool/cron/]}
+  not:
+    any:
+      - exe: {in: [/usr/bin/dpkg, /usr/bin/rpm]}
+      - ancestor_exes: {in: [/usr/bin/dpkg, /usr/bin/rpm]}
+tests:
+  match:
+    - {write: true, path: /etc/cron.d/x, exe: /usr/bin/bash}
+  ignore:
+    - {write: true, path: /etc/cron.d/x, exe: /usr/bin/dpkg}
+    - {write: false, path: /etc/crontab, exe: /usr/sbin/cron}

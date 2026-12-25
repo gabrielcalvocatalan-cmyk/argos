@@ -1,0 +1,21 @@
+id: ARG-018
+title: System log truncated
+severity: high
+tactic: Defense Evasion
+technique: T1070.002
+event: file
+description: >
+  An existing log was opened with O_TRUNC, which empties it.
+blind_spots: >
+  Deleting the file, or editing single lines out of it.
+when:
+  write: true
+  trunc: true
+  path: {matches: '^/var/log/(auth\.log|syslog|kern\.log|secure|messages|wtmp|btmp|lastlog|audit/.*)$'}
+  not: {exe: {in: [/usr/sbin/logrotate, /usr/sbin/rsyslogd]}}
+tests:
+  match:
+    - {write: true, trunc: true, path: /var/log/auth.log, exe: /usr/bin/bash}
+  ignore:
+    - {write: true, trunc: false, path: /var/log/auth.log, exe: /usr/bin/bash}
+    - {write: true, trunc: true, path: /var/log/syslog, exe: /usr/sbin/logrotate}

@@ -1,0 +1,20 @@
+id: ARG-017
+title: Sudo policy modified
+severity: high
+tactic: Privilege Escalation
+technique: T1548.003
+event: file
+description: >
+  A change to who may become root, made without visudo.
+when:
+  write: true
+  path: {matches: '^/etc/sudoers(\.d/.*)?$'}
+  not:
+    any:
+      - exe: {in: [/usr/sbin/visudo, /usr/bin/dpkg]}
+      - ancestor_exes: {in: [/usr/sbin/visudo, /usr/bin/dpkg]}
+tests:
+  match:
+    - {write: true, path: /etc/sudoers.d/x, exe: /usr/bin/tee}
+  ignore:
+    - {write: true, path: /etc/sudoers, exe: /usr/sbin/visudo}

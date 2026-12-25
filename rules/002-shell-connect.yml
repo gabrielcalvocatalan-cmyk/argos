@@ -1,0 +1,20 @@
+id: ARG-002
+title: Shell opened a network connection
+severity: high
+tactic: Command and Control
+technique: T1095
+event: connect
+description: >
+  Shells do not call connect() in normal use. Bash does when someone uses its
+  /dev/tcp redirection.
+blind_spots: >
+  Busybox applets such as wget share the binary with the shell and will match.
+when:
+  exe_name: {in: [sh, bash, dash, zsh, ksh, ksh93, mksh, fish, ash, busybox]}
+  port: {matches: '^[1-9]'}
+tests:
+  match:
+    - {exe_name: bash, port: 4444}
+  ignore:
+    - {exe_name: curl, port: 443}
+    - {exe_name: busybox-ping, port: 80}

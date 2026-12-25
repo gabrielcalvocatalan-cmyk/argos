@@ -1,0 +1,20 @@
+id: ARG-009
+title: SSH private key read by another program
+severity: high
+tactic: Credential Access
+technique: T1552.004
+event: file
+description: >
+  Something other than the OpenSSH tools opened a user's private key.
+blind_spots: >
+  Keys stored under other names.
+when:
+  write: false
+  path: {matches: '^/(root|home/[^/]+)/\.ssh/id_(rsa|dsa|ecdsa|ed25519)$'}
+  not: {exe: {startswith: [/usr/bin/ssh, /usr/bin/scp, /usr/bin/sftp, /usr/lib/openssh/]}}
+tests:
+  match:
+    - {write: false, path: /home/ana/.ssh/id_ed25519, exe: /usr/bin/cat}
+  ignore:
+    - {write: false, path: /home/ana/.ssh/id_ed25519, exe: /usr/bin/ssh}
+    - {write: false, path: /home/ana/.ssh/id_rsa.pub, exe: /usr/bin/cat}

@@ -1,0 +1,22 @@
+id: ARG-003
+title: Networked script spawned a shell
+severity: high
+tactic: Execution
+technique: T1059
+event: exec
+description: >
+  A script interpreter that already opened a network connection starts a shell.
+  Catches reverse shells that hide behind a pseudo-terminal, where the shell itself
+  never touches the socket.
+blind_spots: >
+  Deployment scripts that download something and then shell out look the same.
+when:
+  exe_name: {in: [sh, bash, dash, zsh, ksh, ksh93, mksh, fish, ash, busybox]}
+  parent_connected: true
+  parent_name: {matches: '^(python|perl|ruby|php|node|lua)'}
+tests:
+  match:
+    - {exe_name: sh, parent_connected: true, parent_name: python3.12}
+  ignore:
+    - {exe_name: sh, parent_connected: false, parent_name: python3.12}
+    - {exe_name: sh, parent_connected: true, parent_name: sshd}

@@ -1,0 +1,21 @@
+id: ARG-008
+title: Password hashes read
+severity: high
+tactic: Credential Access
+technique: T1003.008
+event: file
+description: >
+  A program that does not authenticate users opened the shadow file. The hook is in
+  the LSM layer, so opening it through io_uring is seen as well.
+blind_spots: >
+  A hard link with a different name in the same filesystem.
+when:
+  write: false
+  path: {in: [/etc/shadow, /etc/shadow-, /etc/gshadow]}
+  not: {exe: {in: [/usr/bin/passwd, /usr/bin/su, /usr/bin/sudo, /usr/bin/login, /usr/bin/chage, /usr/sbin/chpasswd, /usr/sbin/unix_chkpwd, /usr/sbin/useradd, /usr/sbin/usermod, /usr/sbin/userdel, /usr/sbin/groupadd, /usr/sbin/sshd, /usr/sbin/cron, /usr/lib/systemd/systemd]}}
+tests:
+  match:
+    - {write: false, path: /etc/shadow, exe: /usr/bin/cat}
+  ignore:
+    - {write: false, path: /etc/shadow, exe: /usr/bin/sudo}
+    - {write: false, path: /srv/shadow, exe: /usr/bin/cat}

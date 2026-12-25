@@ -1,0 +1,16 @@
+id: ARG-021
+title: Execution blocked in the kernel
+severity: critical
+tactic: Execution
+technique: T1059
+event: blocked
+description: >
+  Raised with --enforce when the LSM hook refused to run a program. The reason says
+  why: fileless binary or shell on a network socket.
+when:
+  reason: {in: [fileless, socket_shell]}
+tests:
+  match:
+    - {reason: fileless}
+  ignore:
+    - {reason: other}

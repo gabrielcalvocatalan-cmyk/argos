@@ -1,0 +1,29 @@
+id: ARG-022
+title: Unknown program running on a network socket
+severity: high
+tactic: Execution
+technique: T1059
+event: exec
+response: kill
+description: >
+  Standard input and output are both a network socket, whatever the program is
+  called. Catches shells copied under another name. Only the first process of the
+  chain is reported, not every command typed afterwards.
+blind_spots: >
+  Services started by inetd or systemd socket activation are excluded by parent.
+when:
+  stdin: inet
+  stdout: inet
+  not:
+    any:
+      - exe_name: {in: [sh, bash, dash, zsh, ksh, ksh93, mksh, fish, ash, busybox]}
+      - exe: {startswith: [/usr/sbin/sshd, /usr/lib/openssh/]}
+      - parent_name: {in: [systemd, inetd, xinetd, sshd]}
+      - parent_stdin: inet
+tests:
+  match:
+    - {stdin: inet, stdout: inet, exe_name: kworker, exe: /opt/kworker, parent_name: bash, parent_stdin: char}
+  ignore:
+    - {stdin: inet, stdout: inet, exe_name: id, exe: /usr/bin/id, parent_name: kworker, parent_stdin: inet}
+    - {stdin: inet, stdout: inet, exe_name: sshd, exe: /usr/sbin/sshd, parent_name: sshd}
+    - {stdin: inet, stdout: char, exe_name: nc, exe: /usr/bin/nc, parent_name: bash}

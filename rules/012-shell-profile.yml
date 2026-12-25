@@ -1,0 +1,22 @@
+id: ARG-012
+title: Shell start-up file modified
+severity: medium
+tactic: Persistence
+technique: T1546.004
+event: file
+description: >
+  Code added here runs on the next login of the victim.
+when:
+  write: true
+  path: {matches: '^(/etc/(profile|bash\.bashrc|profile\.d/.*)|/(root|home/[^/]+)/\.(bashrc|bash_profile|profile|zshrc))$'}
+  not:
+    any:
+      - exe: {in: [/usr/bin/dpkg, /usr/sbin/useradd]}
+      - ancestor_exes: {in: [/usr/bin/dpkg, /usr/sbin/useradd]}
+tests:
+  match:
+    - {write: true, path: /root/.bashrc}
+  ignore:
+    - {write: true, path: /home/ana/.bashrc, exe: /usr/sbin/useradd}
+    - {write: false, path: /root/.bashrc}
+    - {write: true, path: /root/.bash_history}

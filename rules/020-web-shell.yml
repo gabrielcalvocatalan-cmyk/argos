@@ -1,0 +1,18 @@
+id: ARG-020
+title: Web server spawned a shell
+severity: high
+tactic: Persistence
+technique: T1505.003
+event: exec
+description: >
+  A web server or PHP worker started a shell: a web shell or command injection.
+blind_spots: >
+  Applications that legitimately call system() need an exception.
+when:
+  exe_name: {in: [sh, bash, dash, zsh, ksh, ksh93, mksh, fish, ash, busybox]}
+  parent_name: {matches: '^(nginx|apache2|httpd|php-fpm|php-cgi|lighttpd|caddy)'}
+tests:
+  match:
+    - {exe_name: sh, parent_name: php-fpm8.3}
+  ignore:
+    - {exe_name: sh, parent_name: cron}

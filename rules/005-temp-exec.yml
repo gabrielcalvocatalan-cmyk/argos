@@ -1,0 +1,22 @@
+id: ARG-005
+title: Program executed from a world-writable directory
+severity: medium
+tactic: Defense Evasion
+technique: T1036.005
+event: exec
+description: >
+  Droppers land where every user can write: /tmp, /var/tmp and /dev/shm.
+blind_spots: >
+  Scripts run as `sh /tmp/x` execute the interpreter, not the file.
+when:
+  any:
+    - exe: {startswith: [/tmp/, /var/tmp/, /dev/shm/]}
+    - path: {startswith: [/tmp/, /var/tmp/, /dev/shm/]}
+tests:
+  match:
+    - {exe: /tmp/x}
+    - {exe: /dev/shm/.a/b}
+    - {exe: /usr/bin/dash, path: /tmp/setup.sh}
+  ignore:
+    - {exe: /usr/bin/ls}
+    - {exe: /home/ana/tmp/x}

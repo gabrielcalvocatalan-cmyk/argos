@@ -1,0 +1,21 @@
+id: ARG-004
+title: Fileless execution
+severity: critical
+tactic: Defense Evasion
+technique: T1620
+event: exec
+response: kill
+description: >
+  The executed binary has no name on any filesystem: it lives in a memfd or was
+  deleted before running.
+blind_spots: >
+  The runc exception is by name, so an attacker who knows it can borrow it.
+when:
+  fileless: true
+  not: {name: {startswith: 'memfd:runc_cloned'}}
+tests:
+  match:
+    - {fileless: true, name: 'memfd:x'}
+  ignore:
+    - {fileless: false, name: ls}
+    - {fileless: true, name: 'memfd:runc_cloned:/proc/self'}

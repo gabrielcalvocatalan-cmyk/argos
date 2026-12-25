@@ -1,0 +1,17 @@
+id: ARG-013
+title: SSH authorized_keys modified
+severity: high
+tactic: Persistence
+technique: T1098.004
+event: file
+description: >
+  A new key here is a password-free way back in.
+when:
+  write: true
+  path: {matches: '/\.ssh/authorized_keys2?$'}
+tests:
+  match:
+    - {write: true, path: /root/.ssh/authorized_keys}
+  ignore:
+    - {write: false, path: /root/.ssh/authorized_keys}
+    - {write: true, path: /root/.ssh/known_hosts}
